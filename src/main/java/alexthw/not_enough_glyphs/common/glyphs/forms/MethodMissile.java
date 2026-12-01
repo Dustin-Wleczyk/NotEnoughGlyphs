@@ -104,13 +104,13 @@ public class MethodMissile extends AbstractCastMethod implements RepackedGlyph {
     @Override
     public CastResolveType onCastOnBlock(BlockHitResult blockRayTraceResult, LivingEntity caster, SpellStats stats, SpellContext spellContext, SpellResolver resolver) {
         caster.lookAt(EntityAnchorArgument.Anchor.EYES, blockRayTraceResult.getLocation().add(0.0D, 0.0D, 0.0D));
-        this.summonProjectiles(caster.getCommandSenderWorld(), caster, stats, resolver);
+        this.summonProjectiles(caster.level(), caster, stats, resolver);
         return CastResolveType.SUCCESS;
     }
 
     @Override
     public CastResolveType onCastOnEntity(ItemStack stack, LivingEntity caster, Entity target, InteractionHand hand, SpellStats stats, SpellContext spellContext, SpellResolver resolver) {
-        this.summonProjectiles(caster.getCommandSenderWorld(), caster, stats, resolver);
+        this.summonProjectiles(caster.level(), caster, stats, resolver);
         return CastResolveType.SUCCESS;
     }
 

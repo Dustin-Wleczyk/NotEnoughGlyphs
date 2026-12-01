@@ -2,19 +2,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "ars_nouveau:shapers_focus"
-    },
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    },
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    }
+    "ars_nouveau:shapers_focus",
+    "ars_nouveau:manipulation_essence",
+    "ars_nouveau:manipulation_essence"
   ],
-  "reagent": {
-    "item": "ars_nouveau:blank_thread"
-  },
+  "reagent": "ars_nouveau:blank_thread",
   "result": {
     "count": 1,
     "id": "not_enough_glyphs:thread_shaper_focus"

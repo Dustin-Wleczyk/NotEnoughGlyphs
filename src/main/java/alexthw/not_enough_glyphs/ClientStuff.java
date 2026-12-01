@@ -3,8 +3,6 @@ package alexthw.not_enough_glyphs;
 import alexthw.not_enough_glyphs.common.spellbinder.SpellBinderScreen;
 import alexthw.not_enough_glyphs.init.Registry;
 import com.hollingsworth.arsnouveau.client.renderer.entity.StyledSpellRender;
-import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -23,7 +21,7 @@ public class ClientStuff {
         event.register(Registry.SPELL_HOLDER.get(), SpellBinderScreen::new);
     }
 
-    private static @NotNull EntityRenderer<EntityProjectileSpell> projectileRender(EntityRendererProvider.Context renderManager) {
+    private static @NotNull StyledSpellRender projectileRender(EntityRendererProvider.Context renderManager) {
         return new StyledSpellRender(renderManager);
     }
 }

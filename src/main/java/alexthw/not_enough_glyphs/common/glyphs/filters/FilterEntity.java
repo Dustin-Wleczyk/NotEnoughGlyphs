@@ -4,7 +4,7 @@ import alexthw.not_enough_glyphs.common.glyphs.CompatRL;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -16,7 +16,7 @@ public class FilterEntity extends AbstractEffectFilter {
         super(CompatRL.tmg(tag), description);
     }
 
-    public FilterEntity(ResourceLocation tag, String description) {
+    public FilterEntity(Identifier tag, String description) {
         super(tag, description);
     }
 

@@ -1,12 +1,3 @@
 {
-  "loader": "neoforge:separate_transforms",
-  "parent": "item/generated",
-  "base": {
-    "parent": "not_enough_glyphs:item/thread_shaper_focus"
-  },
-  "perspectives": {
-    "ground": {
-      "parent": "not_enough_glyphs:item/thread_shaper_focus_icon"
-    }
-  }
+  "parent": "not_enough_glyphs:item/thread_shaper_focus"
 }

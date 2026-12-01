@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Not Enough Glyphs fallback for Elemental glyph recipes",
+    "min_format": 121,
+    "max_format": 121
+  }
+}

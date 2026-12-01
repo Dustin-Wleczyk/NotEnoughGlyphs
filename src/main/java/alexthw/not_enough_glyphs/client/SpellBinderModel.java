@@ -2,58 +2,55 @@ package alexthw.not_enough_glyphs.client;
 
 import alexthw.not_enough_glyphs.common.spellbinder.SpellBinder;
 import alexthw.not_enough_glyphs.init.NotEnoughGlyphs;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.renderer.item.TransformAnimatedModel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.renderer.GeoRenderer;
 
 public class SpellBinderModel extends TransformAnimatedModel<SpellBinder> {
-    public static final ResourceLocation OPEN = ResourceLocation.fromNamespaceAndPath(NotEnoughGlyphs.MODID, "geo/spell_binder.geo.json");
-    public static final ResourceLocation CLOSED = ResourceLocation.fromNamespaceAndPath(NotEnoughGlyphs.MODID, "geo/spell_binder_closed.geo.json");
+    public static final Identifier OPEN = Identifier.fromNamespaceAndPath(NotEnoughGlyphs.MODID, "geo/spell_binder.geo.json");
+    public static final Identifier CLOSED = Identifier.fromNamespaceAndPath(NotEnoughGlyphs.MODID, "geo/spell_binder_closed.geo.json");
 
-    public ResourceLocation modelLoc;
+    public Identifier modelLoc;
 
-    public SpellBinderModel(ResourceLocation modelLocation) {
+    public SpellBinderModel(Identifier modelLocation) {
         this.modelLoc = modelLocation;
     }
 
 
     @Override
-    public void setCustomAnimations(SpellBinder
-                                            entity, long uniqueID, @Nullable AnimationState<SpellBinder> customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-    }
-
-    @Override
-    public ResourceLocation getModelResource(SpellBinder object, @Nullable ItemDisplayContext transformType) {
+    public Identifier getModelResource(SpellBinder object, @Nullable ItemDisplayContext transformType) {
         if (transformType == ItemDisplayContext.GUI || transformType == ItemDisplayContext.FIXED) {
             return CLOSED;
         }
         return modelLoc;
     }
 
-    @SuppressWarnings("removal")
     @Override
-    public ResourceLocation getTextureResource(SpellBinder object) {
-        return ResourceLocation.fromNamespaceAndPath(ArsNouveau.MODID, "textures/item/spellbinder_purple.png");
+    public void addAdditionalStateData(SpellBinder binder, Object renderData, GeoRenderState state) {
+        super.addAdditionalStateData(binder, renderData, state);
+        if (renderData instanceof GeoItemRenderer.RenderData item) {
+            DyeColor color = item.itemStack().getOrDefault(DataComponents.BASE_COLOR, DyeColor.PURPLE);
+            setTexture(state, textureFor(color));
+        }
     }
 
     @Override
-    public ResourceLocation getTextureResource(SpellBinder object, @Nullable GeoRenderer<SpellBinder> renderer) {
-        return ResourceLocation.fromNamespaceAndPath(ArsNouveau.MODID, "textures/item/spellbinder_purple.png");
+    public Identifier getTextureResource(SpellBinder object) {
+        return textureFor(DyeColor.PURPLE);
+    }
+
+    private static Identifier textureFor(DyeColor color) {
+        return NotEnoughGlyphs.prefix("textures/item/spell_binder_" + color.getSerializedName() + ".png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(SpellBinder animatable) {
-        return ResourceLocation.fromNamespaceAndPath(ArsNouveau.MODID, "animations/empty.json");
-    }
-
-    @Override
-    public RenderType getRenderType(SpellBinder animatable, ResourceLocation texture) {
-        return RenderType.entityCutoutNoCull(texture);
+    public Identifier getAnimationResource(SpellBinder animatable) {
+        return ArsNouveau.prefix("empty");
     }
 }

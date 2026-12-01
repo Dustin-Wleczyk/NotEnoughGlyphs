@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ars_trinkets:item/glyph_filter_not_self"
+  }
+}

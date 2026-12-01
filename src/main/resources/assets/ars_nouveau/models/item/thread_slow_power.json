@@ -1,12 +1,3 @@
 {
-  "loader": "neoforge:separate_transforms",
-  "parent": "item/generated",
-  "base": {
-    "parent": "not_enough_glyphs:item/thread_slow_power"
-  },
-  "perspectives": {
-    "ground": {
-      "parent": "not_enough_glyphs:item/thread_slow_power_icon"
-    }
-  }
+  "parent": "not_enough_glyphs:item/thread_slow_power"
 }

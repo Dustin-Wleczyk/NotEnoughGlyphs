@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDampen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,7 +26,7 @@ public class FilterRandom extends AbstractFilter implements RepackedGlyph {
     static final double BASE_CHANCE = 0.5D;
     public double chance = BASE_CHANCE;
 
-    public FilterRandom(ResourceLocation registryName, String name) {
+    public FilterRandom(Identifier registryName, String name) {
         super(registryName, name);
     }
 
@@ -81,7 +81,7 @@ public class FilterRandom extends AbstractFilter implements RepackedGlyph {
     }
 
     @Override
-    protected void addAugmentCostOverrides(Map<ResourceLocation, Integer> defaults) {
+    protected void addAugmentCostOverrides(Map<Identifier, Integer> defaults) {
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 0);
         defaults.put(AugmentDampen.INSTANCE.getRegistryName(), 0);
     }

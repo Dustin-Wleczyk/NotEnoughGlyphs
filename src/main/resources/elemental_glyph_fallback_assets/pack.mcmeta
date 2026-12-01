@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Not Enough Glyphs fallback for Elemental glyph models",
+    "min_format": [97, 1],
+    "max_format": [97, 1]
+  }
+}

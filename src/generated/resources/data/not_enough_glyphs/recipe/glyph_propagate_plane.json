@@ -2,18 +2,10 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    },
-    {
-      "item": "minecraft:diamond_block"
-    },
-    {
-      "item": "minecraft:firework_star"
-    },
-    {
-      "item": "ars_nouveau:wilden_spike"
-    }
+    "ars_nouveau:manipulation_essence",
+    "minecraft:diamond_block",
+    "minecraft:firework_star",
+    "ars_nouveau:wilden_spike"
   ],
   "output": {
     "count": 1,

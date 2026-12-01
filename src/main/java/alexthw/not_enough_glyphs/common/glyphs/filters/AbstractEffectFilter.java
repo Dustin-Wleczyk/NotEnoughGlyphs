@@ -2,7 +2,7 @@ package alexthw.not_enough_glyphs.common.glyphs.filters;
 
 import alexthw.not_enough_glyphs.common.glyphs.RepackedGlyph;
 import com.hollingsworth.arsnouveau.api.spell.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -16,7 +16,7 @@ import java.util.Set;
 
 public abstract class AbstractEffectFilter extends AbstractFilter implements RepackedGlyph {
 
-    public AbstractEffectFilter(ResourceLocation tag, String description) {
+    public AbstractEffectFilter(Identifier tag, String description) {
         super(tag, description);
     }
 

@@ -1,7 +1,7 @@
 package alexthw.not_enough_glyphs.common.spell;
 
 import com.alexthw.sauce.registry.ModRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ public class SpellCritDamagePerk extends BookPerk {
 
     public static final SpellCritDamagePerk INSTANCE = new SpellCritDamagePerk(prefix("thread_scritdamage"));
 
-    public SpellCritDamagePerk(ResourceLocation key) {
+    public SpellCritDamagePerk(Identifier key) {
         super(key);
     }
 

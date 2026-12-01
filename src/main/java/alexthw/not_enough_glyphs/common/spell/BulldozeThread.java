@@ -2,7 +2,7 @@ package alexthw.not_enough_glyphs.common.spell;
 
 import com.hollingsworth.arsnouveau.api.perk.IEffectResolvePerk;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import static alexthw.not_enough_glyphs.init.NotEnoughGlyphs.prefix;
 
 public class BulldozeThread extends BookPerk implements IEffectResolvePerk {
-    public BulldozeThread(ResourceLocation key) {
+    public BulldozeThread(Identifier key) {
         super(key);
     }
 

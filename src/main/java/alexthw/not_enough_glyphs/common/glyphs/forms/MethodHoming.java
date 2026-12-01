@@ -12,7 +12,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDecelerate;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentPierce;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSensitive;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSplit;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -117,7 +117,7 @@ public class MethodHoming extends AbstractCastMethod implements RepackedGlyph {
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         defaults.put(AugmentPierce.INSTANCE.getRegistryName(), 1);
     }
 
@@ -126,6 +126,17 @@ public class MethodHoming extends AbstractCastMethod implements RepackedGlyph {
     public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentPierce.INSTANCE, AugmentSplit.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE, AugmentSensitive.INSTANCE);
     }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> descriptions) {
+        super.addAugmentDescriptions(descriptions);
+        descriptions.put(AugmentPierce.INSTANCE, "Projectiles will pierce through enemies and blocks an additional time.");
+        descriptions.put(AugmentSplit.INSTANCE, "Creates multiple projectiles.");
+        descriptions.put(AugmentAccelerate.INSTANCE, "Projectiles will move faster.");
+        descriptions.put(AugmentDecelerate.INSTANCE, "Projectiles will move slower.");
+        descriptions.put(AugmentSensitive.INSTANCE, "Projectiles will also target players.");
+    }
+
 
     @Override
     public CastResolveType onCast(ItemStack stack, LivingEntity shooter, Level world, SpellStats spellStats, SpellContext context, SpellResolver resolver) {
@@ -137,7 +148,7 @@ public class MethodHoming extends AbstractCastMethod implements RepackedGlyph {
             ignore.add(entity -> entity instanceof OwnableEntity pet && shooter.equals(pet.getOwner()));
         } else if (shooter instanceof ISummon summon && summon.getOwnerUUID() != null) {
             ignore.add(entity -> entity instanceof ISummon summon2 && summon.getOwnerUUID().equals(summon2.getOwnerUUID()));
-            ignore.add(entity -> entity instanceof OwnableEntity pet && summon.getOwnerUUID().equals(pet.getOwnerUUID()));
+            ignore.add(entity -> entity instanceof OwnableEntity pet && pet.getOwnerReference() != null && summon.getOwnerUUID().equals(pet.getOwnerReference().getUUID()));
         }
 
         summonProjectiles(world, shooter, spellStats, resolver, ignore);

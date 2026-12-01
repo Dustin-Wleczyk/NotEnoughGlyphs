@@ -2,18 +2,10 @@
   "type": "ars_nouveau:glyph",
   "exp": 160,
   "inputs": [
-    {
-      "item": "minecraft:dragon_breath"
-    },
-    {
-      "item": "minecraft:echo_shard"
-    },
-    {
-      "item": "minecraft:echo_shard"
-    },
-    {
-      "item": "ars_nouveau:air_essence"
-    }
+    "minecraft:dragon_breath",
+    "minecraft:echo_shard",
+    "minecraft:echo_shard",
+    "ars_nouveau:air_essence"
   ],
   "output": {
     "count": 1,

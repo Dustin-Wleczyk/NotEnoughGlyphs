@@ -1,8 +1,7 @@
 {
   "required": true,
   "package": "alexthw.not_enough_glyphs.common.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "refmap": "not_enough_glyphs.refmap.json",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "alexthw.not_enough_glyphs.common.mixin.MixinPlugin",
   "mixins": [
     "GlyphNameMixin",

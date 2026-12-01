@@ -2,18 +2,10 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "minecraft:firework_rocket"
-    },
-    {
-      "item": "minecraft:firework_rocket"
-    },
-    {
-      "item": "ars_nouveau:air_essence"
-    },
-    {
-      "item": "ars_nouveau:fire_essence"
-    }
+    "minecraft:firework_rocket",
+    "minecraft:firework_rocket",
+    "ars_nouveau:air_essence",
+    "ars_nouveau:fire_essence"
   ],
   "output": {
     "count": 1,

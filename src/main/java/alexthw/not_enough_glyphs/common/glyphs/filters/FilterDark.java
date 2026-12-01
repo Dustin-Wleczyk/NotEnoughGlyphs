@@ -13,6 +13,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 
 public class FilterDark extends AbstractEffectFilter {
@@ -41,6 +42,13 @@ public class FilterDark extends AbstractEffectFilter {
     @Override
     public @NotNull Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentAmplify.INSTANCE, AugmentDampen.INSTANCE);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> descriptions) {
+        super.addAugmentDescriptions(descriptions);
+        descriptions.put(AugmentAmplify.INSTANCE, "Raises the block light cutoff, letting the spell continue in brighter areas.");
+        descriptions.put(AugmentDampen.INSTANCE, "Lowers the block light cutoff, requiring a darker area for the spell to continue.");
     }
 
 }

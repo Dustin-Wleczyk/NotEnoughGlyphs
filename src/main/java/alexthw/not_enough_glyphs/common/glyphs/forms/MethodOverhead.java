@@ -41,26 +41,26 @@ public class MethodOverhead extends AbstractCastMethod implements RepackedGlyph 
 
     @Override
     public CastResolveType onCast(@Nullable ItemStack stack, LivingEntity caster, Level world, SpellStats spellStats, SpellContext context, SpellResolver resolver) {
-        resolver.onResolveEffect(caster.getCommandSenderWorld(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
+        resolver.onResolveEffect(caster.level(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
         return CastResolveType.SUCCESS;
     }
 
     @Override
     public CastResolveType onCastOnBlock(UseOnContext context, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         LivingEntity caster = context.getPlayer();
-        resolver.onResolveEffect(caster.getCommandSenderWorld(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
+        resolver.onResolveEffect(caster.level(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
         return CastResolveType.SUCCESS;
     }
 
     @Override
     public CastResolveType onCastOnBlock(BlockHitResult blockRayTraceResult, LivingEntity caster, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        resolver.onResolveEffect(caster.getCommandSenderWorld(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
+        resolver.onResolveEffect(caster.level(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
         return CastResolveType.SUCCESS;
     }
 
     @Override
     public CastResolveType onCastOnEntity(@Nullable ItemStack stack, LivingEntity caster, Entity target, InteractionHand hand, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        resolver.onResolveEffect(caster.getCommandSenderWorld(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
+        resolver.onResolveEffect(caster.level(), new BlockHitResult(caster.getEyePosition(), Direction.DOWN, caster.blockPosition().above(2), true));
         return CastResolveType.SUCCESS;
     }
 

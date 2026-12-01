@@ -13,7 +13,7 @@ import com.hollingsworth.arsnouveau.common.datagen.ApparatusRecipeProvider;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 import java.nio.file.Path;
@@ -65,7 +65,7 @@ public class NEGApparatusProvider extends ApparatusRecipeProvider {
 
     }
 
-    protected static Path getRecipePath(Path pathIn, ResourceLocation str) {
+    protected static Path getRecipePath(Path pathIn, Identifier str) {
         return pathIn.resolve("data/" + str.getNamespace() + "/recipe/" + str.getPath() + ".json");
     }
 

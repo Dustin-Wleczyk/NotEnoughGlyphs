@@ -2,15 +2,9 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "ars_nouveau:abjuration_essence"
-    },
-    {
-      "item": "minecraft:repeater"
-    },
-    {
-      "tag": "minecraft:skulls"
-    }
+    "ars_nouveau:abjuration_essence",
+    "minecraft:repeater",
+    "#minecraft:skulls"
   ],
   "output": {
     "count": 1,

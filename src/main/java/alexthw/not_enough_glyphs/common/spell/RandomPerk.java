@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.api.perk.IEffectResolvePerk;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentPierce;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSplit;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import java.util.Random;
@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public class RandomPerk extends BookPerk implements IEffectResolvePerk {
 
-    public RandomPerk(ResourceLocation key) {
+    public RandomPerk(Identifier key) {
         super(key);
     }
 

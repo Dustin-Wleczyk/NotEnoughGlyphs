@@ -59,7 +59,7 @@ public class Registry {
         TRAILING_PROJECTILE = addEntity("trail", 0.5F, 0.5F, true, true, TrailingProjectile::new, MobCategory.MISC);
         MISSILE_PROJECTILE = addEntity("missile", 0.75F, 0.75F, true, true, MissileProjectile::new, MobCategory.MISC);
 
-        SPELL_BINDER = ITEMS.register("spell_binder", () -> new SpellBinder(new Item.Properties().stacksTo(1)));
+        SPELL_BINDER = ITEMS.registerItem("spell_binder", properties -> new SpellBinder(properties.stacksTo(1)));
 
         SPELL_HOLDER = CONTAINERS.register("spell_holder", () -> IMenuTypeExtension.create((id, inv, extraData) -> {
             boolean mainHand = extraData.readBoolean();
@@ -90,7 +90,7 @@ public class Registry {
             if (fire) {
                 builder.fireImmune();
             }
-            return builder.build(NotEnoughGlyphs.MODID + ":" + name);
+            return builder.build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, prefix(name)));
         });
     }
 

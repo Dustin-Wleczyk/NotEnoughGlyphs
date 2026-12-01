@@ -1,13 +1,16 @@
 package alexthw.not_enough_glyphs.datagen;
 
 import alexthw.not_enough_glyphs.init.NotEnoughGlyphs;
-import com.hollingsworth.arsnouveau.common.datagen.ModDatagen;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.concurrent.CompletableFuture;
@@ -20,20 +23,20 @@ public class DatagenMain {
     public static PackOutput output;
 
     @SubscribeEvent
-    public static void onGatherData(GatherDataEvent event) {
+    public static void onGatherData(GatherDataEvent.Client event) {
         output = event.getGenerator().getPackOutput();
-        CompletableFuture<HolderLookup.Provider> provider = event.getLookupProvider();
-        ExistingFileHelper fileHelper = event.getExistingFileHelper();
-        ModDatagen.registries = provider;
+        registries = event.getWorldLookupProvider();
         DataGenerator generator = event.getGenerator();
 
-        generator.addProvider(event.includeClient(), new NEGItemModels(generator, fileHelper));
-        generator.addProvider(event.includeServer(), new NEGGlyphRecipeProvider(generator));
-        generator.addProvider(event.includeServer(), new NEGApparatusProvider(generator));
-        generator.addProvider(event.includeServer(), new NEGEntityTagProvider(generator, provider, fileHelper));
-        generator.addProvider(event.includeClient(), new NEGLangProvider(generator.getPackOutput(), NotEnoughGlyphs.MODID, "en_us"));
+        event.addProvider(new NEGItemModels(output));
+        event.addProvider(new NEGGlyphRecipeProvider(generator));
+        event.addProvider(new NEGApparatusProvider(generator));
+        event.addProvider(new NEGEntityTagProvider(generator, registries));
+        event.addProvider(new NEGLangProvider(output, NotEnoughGlyphs.MODID, "en_us"));
     }
 
+    static Ingredient ingredient(TagKey<Item> tag) {
+        var lookup = registries.join().lookupOrThrow(Registries.ITEM);
+        return Ingredient.of(lookup.get(tag).orElseGet(() -> HolderSet.emptyNamed(lookup, tag)));
+    }
 }
-
-

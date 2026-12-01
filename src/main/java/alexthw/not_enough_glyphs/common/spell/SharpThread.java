@@ -1,6 +1,6 @@
 package alexthw.not_enough_glyphs.common.spell;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -14,7 +14,7 @@ public class SharpThread extends BookPerk {
 
     public static final SharpThread INSTANCE = new SharpThread(prefix("thread_sharp_paper"));
 
-    public SharpThread(ResourceLocation key) {
+    public SharpThread(Identifier key) {
         super(key);
     }
 

@@ -4,7 +4,7 @@ package alexthw.not_enough_glyphs.common.glyphs.contingency;
 import com.alexthw.sauce.util.ContingencyEffectInstance;
 import com.hollingsworth.arsnouveau.api.spell.AbstractAugment;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -34,7 +34,7 @@ public class HeroicsContingency extends NEGAbstractContingency {
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         super.addDefaultAugmentLimits(defaults);
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 3);
     }

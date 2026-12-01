@@ -5,6 +5,7 @@ import com.alexthw.sauce.api.IPropagator;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -35,7 +36,7 @@ public class PropagateSelf extends AbstractEffect implements IPropagator, Repack
     public void propagate(Level world, HitResult result, LivingEntity shooter, SpellStats stats, SpellResolver resolver) {
         if (resolver.spellContext != null && resolver.spellContext.castingTile != null) {
             BlockPos blockPos = resolver.spellContext.castingTile.getBlockPos();
-            resolver.onResolveEffect(world, new BlockHitResult(blockPos.getCenter(), Direction.DOWN, blockPos, true));
+            resolver.onResolveEffect(world, new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.DOWN, blockPos, true));
         } else resolver.onResolveEffect(world, new EntityHitResult(shooter));
     }
 

@@ -4,7 +4,9 @@ import alexthw.not_enough_glyphs.init.Registry;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentRandomize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +25,7 @@ public class EffectFeed extends AbstractEffect {
 
     public static final EffectFeed INSTANCE = new EffectFeed(neg("feed"), "Feed");
 
-    public EffectFeed(ResourceLocation tag, String description) {
+    public EffectFeed(Identifier tag, String description) {
         super(tag, description);
     }
 
@@ -35,14 +37,14 @@ public class EffectFeed extends AbstractEffect {
     @Override
     public void onResolveEntity(EntityHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         // Blacklist constructs ?
-        if (rayTraceResult.getEntity() instanceof LivingEntity toFeed && (!toFeed.getType().is(EntityTypeTags.UNDEAD))) {
+        if (rayTraceResult.getEntity() instanceof LivingEntity toFeed && (!toFeed.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD))) {
             InventoryManager manager = spellContext.getCaster().getInvManager();
 
             //Find a food item in the inventory
-            var food = spellStats.isRandomized() ? manager.extractRandomItem(i -> !i.isEmpty() && i.getFoodProperties(toFeed) != null, 1) : manager.extractItem(i -> i.getFoodProperties(toFeed) != null, 1);
+            var food = spellStats.isRandomized() ? manager.extractRandomItem(i -> !i.isEmpty() && i.get(DataComponents.FOOD) != null, 1) : manager.extractItem(i -> i.get(DataComponents.FOOD) != null, 1);
             MobEffectInstance stuffedEffect = toFeed.getEffect(Registry.STUFFED_EFFECT);
             int foodXplosionLevel = stuffedEffect != null ? stuffedEffect.getAmplifier() : 0;
-            var foodData = food.getStack().getFoodProperties(toFeed);
+            var foodData = food.getStack().get(DataComponents.FOOD);
             if (foodData == null) return;
             if (toFeed instanceof Player player) {
                 // if it's a player, check the hunger situation first
@@ -54,7 +56,7 @@ public class EffectFeed extends AbstractEffect {
             } else {
                 foodXplosionLevel += Math.ceilDiv(foodData.nutrition(), 10);
             }
-            toFeed.eat(world, food.getStack());
+            food.getStack().getOrDefault(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).onConsume(world, toFeed, food.getStack());
             toFeed.addEffect(new MobEffectInstance(Registry.STUFFED_EFFECT, 400, Math.min(foodXplosionLevel, 9)));
         }
     }

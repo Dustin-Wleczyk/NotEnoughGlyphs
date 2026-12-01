@@ -14,7 +14,9 @@ import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
@@ -83,7 +85,7 @@ public class MissileProjectile extends EntityProjectileSpell {
     protected void onHit(HitResult result) {
         result = transformHitResult(result);
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
 
             SpellProjectileHitEvent event = new SpellProjectileHitEvent(this, result);
             NeoForge.EVENT_BUS.post(event);
@@ -110,7 +112,7 @@ public class MissileProjectile extends EntityProjectileSpell {
                 }
 
                 if (state.is(BlockTags.PORTALS)) {
-                    state.entityInside(level(), blockraytraceresult.getBlockPos(), this);
+                    state.entityInside(level(), blockraytraceresult.getBlockPos(), this, InsideBlockEffectApplier.NOOP, true);
                     return;
                 }
 
@@ -155,7 +157,7 @@ public class MissileProjectile extends EntityProjectileSpell {
                 } else {
                     dist = this.position().subtract(this.getOwner().position());
                 }
-                this.resolver().onResolveEffect(this.level(), new BlockHitResult(vector3d2, Direction.getNearest(dist.x, dist.y, dist.z), BlockPos.containing(vector3d2), true));
+                this.resolver().onResolveEffect(this.level(), new BlockHitResult(vector3d2, Direction.getApproximateNearest(dist), BlockPos.containing(vector3d2), true));
             }
         }
     }
@@ -166,18 +168,14 @@ public class MissileProjectile extends EntityProjectileSpell {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("maxAge")) {
-            this.maxAge = tag.getInt("maxAge");
-        }
-        if (tag.contains("aoe")) {
-            this.aoe = tag.getFloat("aoe");
-        }
+        maxAge = tag.getIntOr("maxAge", maxAge);
+        aoe = tag.getFloatOr("aoe", aoe);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("maxAge", this.maxAge);
         tag.putFloat("aoe", this.aoe);

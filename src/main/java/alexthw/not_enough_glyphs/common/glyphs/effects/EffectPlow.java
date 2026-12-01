@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +54,7 @@ public class EffectPlow extends AbstractEffect {
 
     private boolean dupeCheck(Level world, BlockPos pos) {
         BlockEntity be = world.getBlockEntity(pos);
-        return be != null && (world.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null || be instanceof Container);
+        return be != null && (world.getCapability(Capabilities.Item.BLOCK, pos, null) != null || be instanceof Container);
     }
 
     public void doTill(BlockPos p, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
@@ -66,7 +66,7 @@ public class EffectPlow extends AbstractEffect {
         entity.setPos(p.getX(), p.getY(), p.getZ());
         BlockHitResult rayTraceResult = new BlockHitResult(entity.position(), Direction.UP, p, false);
         // block's reaction to the hoe (not used by dirt)
-        if (world.getBlockState(p).useItemOn(hoe, world, entity, InteractionHand.MAIN_HAND, rayTraceResult) != ItemInteractionResult.FAIL)
+        if (world.getBlockState(p).useItemOn(hoe, world, entity, InteractionHand.MAIN_HAND, rayTraceResult) != InteractionResult.FAIL)
             // hoe use method (used by dirt)
             hoe.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
     }

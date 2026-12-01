@@ -7,11 +7,13 @@ import com.hollingsworth.arsnouveau.api.spell.*;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -69,7 +71,7 @@ public class BinderCasterData extends AbstractCaster<BinderCasterData> {
     }
 
     @Override
-    public void addToTooltip(Item.@NotNull TooltipContext pContext, @NotNull Consumer<Component> pTooltipAdder, @NotNull TooltipFlag pTooltipFlag) {
+    public void addToTooltip(Item.@NotNull TooltipContext pContext, @NotNull Consumer<Component> pTooltipAdder, @NotNull TooltipFlag pTooltipFlag, DataComponentGetter components) {
         if (getSpell().isEmpty()){
             pTooltipAdder.accept(Component.translatable("not_enough_glyphs.spell_binder.empty").withStyle(Style.EMPTY.withColor(ChatFormatting.RED)));
             return;
@@ -78,7 +80,7 @@ public class BinderCasterData extends AbstractCaster<BinderCasterData> {
             pTooltipAdder.accept(Component.literal(getSpellName()));
         }
         if (isSpellHidden()) {
-            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
+            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt"))).withColor(ChatFormatting.GOLD)));
         } else {
             Spell spell = getSpell();
             pTooltipAdder.accept(Component.literal(spell.getDisplayString()));

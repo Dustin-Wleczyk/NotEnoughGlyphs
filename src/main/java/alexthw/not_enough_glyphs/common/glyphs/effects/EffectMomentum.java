@@ -8,7 +8,7 @@ import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -69,7 +69,7 @@ public class EffectMomentum extends AbstractEffect {
 
         // Add leaping momentum to the entity movement vector
         target.setDeltaMovement(currentMovement.add(momentum));
-        target.hurtMarked = true;
+        target.needsSync = true;
 
     }
 
@@ -86,13 +86,13 @@ public class EffectMomentum extends AbstractEffect {
     }
 
     @Override
-    protected void addAugmentCostOverrides(Map<ResourceLocation, Integer> defaults) {
+    protected void addAugmentCostOverrides(Map<Identifier, Integer> defaults) {
         super.addAugmentCostOverrides(defaults);
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 50);
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         super.addDefaultAugmentLimits(defaults);
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 3);
     }

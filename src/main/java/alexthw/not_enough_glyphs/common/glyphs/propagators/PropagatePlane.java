@@ -11,7 +11,7 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectLinger;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectWall;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -52,7 +52,7 @@ public class PropagatePlane extends AbstractEffect implements IPropagator {
     }
 
     @Override
-    protected void addDefaultInvalidCombos(Set<ResourceLocation> defaults) {
+    protected void addDefaultInvalidCombos(Set<Identifier> defaults) {
         defaults.addAll(Stream.of(EffectWall.INSTANCE, EffectLinger.INSTANCE, EffectBurst.INSTANCE, EffectChaining.INSTANCE).map(AbstractSpellPart::getRegistryName).toList());
     }
 
@@ -186,7 +186,7 @@ public class PropagatePlane extends AbstractEffect implements IPropagator {
                     }
                 }
             }
-            resolver.onResolveEffect(world, new BlockHitResult(p.getCenter(), !blockHitResult.isInside() ? blockHitResult.getDirection().getOpposite() : blockHitResult.getDirection(), p, blockHitResult.isInside()));
+            resolver.onResolveEffect(world, new BlockHitResult(Vec3.atCenterOf(p), !blockHitResult.isInside() ? blockHitResult.getDirection().getOpposite() : blockHitResult.getDirection(), p, blockHitResult.isInside()));
         }
 
     }
@@ -223,7 +223,7 @@ public class PropagatePlane extends AbstractEffect implements IPropagator {
     }
 
     @Override
-    protected void addAugmentCostOverrides(Map<ResourceLocation, Integer> defaults) {
+    protected void addAugmentCostOverrides(Map<Identifier, Integer> defaults) {
         super.addAugmentCostOverrides(defaults);
         defaults.put(AugmentSensitive.INSTANCE.getRegistryName(), 100);
     }

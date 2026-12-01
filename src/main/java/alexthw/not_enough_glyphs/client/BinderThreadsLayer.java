@@ -1,65 +1,79 @@
 package alexthw.not_enough_glyphs.client;
 
 import alexthw.not_enough_glyphs.common.spellbinder.SpellBinder;
-import com.hollingsworth.arsnouveau.ArsNouveau;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.PerBoneRender;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.hollingsworth.arsnouveau.api.util.PerkUtil;
-import com.hollingsworth.arsnouveau.common.items.PerkItem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
-public class BinderThreadsLayer extends GeoRenderLayer<SpellBinder> {
+public class BinderThreadsLayer extends GeoRenderLayer<SpellBinder, GeoItemRenderer.RenderData, GeoRenderState> {
+    private record ThreadDisplays(List<ItemStackRenderState> items) {}
+    private static final DataTicket<ThreadDisplays> THREADS = DataTicket.create("not_enough_glyphs:binder_threads", ThreadDisplays.class);
+
     public BinderThreadsLayer(SpellBinderRenderer renderer) {
         super(renderer);
     }
 
+    @Override
+    public void addRenderData(SpellBinder binder, GeoItemRenderer.RenderData data, GeoRenderState state, float partialTick) {
+        var models = Minecraft.getInstance().getItemModelResolver();
+        var perks = PerkUtil.getPerksAsItems(data.itemStack()).stream().map(perk -> {
+            var renderState = new ItemStackRenderState();
+            models.updateForTopItem(renderState, perk.getDefaultInstance(), ItemDisplayContext.GROUND, data.level(), null, 0);
+            return renderState;
+        }).toList();
+        state.addGeckolibData(THREADS, new ThreadDisplays(perks));
+    }
 
     @Override
-    public void render(PoseStack poseStack, SpellBinder animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        super.render(poseStack, animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
-        bakedModel.getBone("left_cover_3").ifPresent((b) -> {
+    public void submitRenderTask(RenderPassInfo<GeoRenderState> pass, SubmitNodeCollector nodes) {
+        var threads = pass.getGeckolibData(THREADS);
+        if (threads == null || pass.model().getBone("left_cover_3").isEmpty()) {
+            return;
+        }
+        var poseStack = pass.poseStack();
+        poseStack.pushPose();
+        poseStack.scale(0.3F, 0.3F, 0.3F);
+        poseStack.translate(0.65F, 2.1, 0.58F);
+        poseStack.rotateAround(new Quaternionf().add(0F, 0.975F, 0F, 0F), 0, 0, 0);
+        for (int i = 0; i < threads.items().size(); i++) {
             poseStack.pushPose();
-            poseStack.scale(0.3F, 0.3F, 0.3F);
-            poseStack.translate(0.65f, 2.1, 0.58F);
-            poseStack.rotateAround(new Quaternionf().add(0F, 0.975f, 0, 0), 0, 0, 0);
-            List<PerkItem> perks = PerkUtil.getPerksAsItems(((SpellBinderRenderer) renderer).getCurrentItemStack());
-            for (int i = 0; i < perks.size(); i++) {
+            poseStack.translate(0, i == 1 ? -0.8 : 0, 0);
+            poseStack.rotateAround(new Quaternionf().add(0F, 0F, -0.025F, 0F), 0, 0, 0);
+            threads.items().get(i).submit(poseStack, nodes, pass.packedLight(), pass.packedOverlay(), 0);
+            poseStack.popPose();
+        }
+        poseStack.popPose();
+    }
+
+    @Override
+    public void addPerBoneRender(RenderPassInfo<GeoRenderState> pass, BiConsumer<GeoBone, PerBoneRender<GeoRenderState>> register) {
+        var threads = pass.getGeckolibData(THREADS);
+        if (threads == null) {
+            return;
+        }
+        pass.model().getBone("left_cover3").ifPresent(bone -> register.accept(bone, (render, ignored, nodes) -> {
+            var poseStack = render.poseStack();
+            for (int i = 0; i < threads.items().size(); i++) {
                 poseStack.pushPose();
-                // Adjust perk placemen
-                poseStack.translate(0, i == 1 ? -0.8 : 0, 0);
-                poseStack.rotateAround(new Quaternionf().add(0, 0, -0.025F, 0), 0, 0, 0);
-                Minecraft.getInstance().getItemRenderer().renderStatic(perks.get(i).getDefaultInstance(), ItemDisplayContext.GROUND, packedLight, packedOverlay, poseStack, bufferSource, ArsNouveau.proxy.getClientWorld(), 0);
+                poseStack.translate(-0.265, i == 1 ? -0.3 : 0.1, -0.31);
+                poseStack.scale(0.3F, 0.3F, 0.3F);
+                poseStack.rotateAround(new Quaternionf().add(0F, 0.225F, 0F, 0F), 0, 0, 0);
+                threads.items().get(i).submit(poseStack, nodes, render.packedLight(), render.packedOverlay(), 0);
                 poseStack.popPose();
             }
-
-            poseStack.popPose();
-        });
-
-        bakedModel.getBone("left_cover3").ifPresent((b) -> {
-                    var mat = b.getLocalSpaceMatrix();
-                    poseStack.pushPose();
-                    poseStack.mulPose(mat);
-                    List<PerkItem> perks = PerkUtil.getPerksAsItems(((SpellBinderRenderer) renderer).getCurrentItemStack());
-                    for (int i = 0, perksSize = perks.size(); i < perksSize; i++) {
-                        PerkItem perk = perks.get(i);
-                        poseStack.pushPose();
-                        poseStack.translate(-0.265, i == 1 ? -0.3 : 0.1, -0.31);
-                        poseStack.scale(.3f, .3f, .3f);
-                        poseStack.rotateAround(new Quaternionf().add(0, .225F, 0, 0), 0, 0, 0);
-                        Minecraft.getInstance().getItemRenderer().renderStatic(perk.getDefaultInstance(), ItemDisplayContext.GROUND, packedLight, packedOverlay, poseStack, bufferSource, ArsNouveau.proxy.getClientWorld(), 0);
-                        poseStack.popPose();
-                    }
-                    poseStack.popPose();
-                }
-        );
+        }));
     }
 }

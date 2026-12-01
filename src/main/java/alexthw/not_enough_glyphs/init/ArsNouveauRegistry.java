@@ -44,7 +44,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -178,7 +178,7 @@ public class ArsNouveauRegistry {
 
     }
 
-    public static final List<Pair<ResourceLocation, IPerk>> perkToRemap = new ArrayList<>();
+    public static final List<Pair<Identifier, IPerk>> perkToRemap = new ArrayList<>();
 
     public static void registerPerk(IPerk perk) {
         // Maps both the old and the new to act as alias when loading a world post-switch
@@ -292,7 +292,7 @@ public class ArsNouveauRegistry {
                 if (serverLevel.getBlockEntity(pos) instanceof RotatingTurretTile rotatingTurretTile) {
                     viewVector = rotatingTurretTile.getShootAngle().normalize();
                 } else
-                    viewVector = pos.getCenter().vectorTo((Vec3) dispensePosition).normalize();
+                    viewVector = Vec3.atCenterOf(pos).vectorTo((Vec3) dispensePosition).normalize();
                 MethodRay.INSTANCE.fireRay(serverLevel, fakePlayer, resolver.getCastStats(), resolver.spellContext, resolver, fromPoint, viewVector);
             }
         });

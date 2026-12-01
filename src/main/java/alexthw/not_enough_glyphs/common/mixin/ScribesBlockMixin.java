@@ -8,7 +8,7 @@ import com.hollingsworth.arsnouveau.common.network.PacketOpenGlyphCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -23,13 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class ScribesBlockMixin {
 
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
-    private void onUseItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, CallbackInfoReturnable<ItemInteractionResult> cir) {
+    private void onUseItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
         // Same checks as the original at the start
-        if (world.isClientSide || handIn != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof ScribesTile))
+        if (world.isClientSide() || handIn != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer serverPlayer) || !(world.getBlockEntity(pos) instanceof ScribesTile))
             return;
         if (player.getItemInHand(handIn).getItem() instanceof SpellBinder && !player.isShiftKeyDown()) {
-            Networking.sendToPlayerClient(new PacketOpenGlyphCraft(pos), (ServerPlayer) player);
-            cir.setReturnValue(ItemInteractionResult.SUCCESS);
+            Networking.sendToPlayerClient(new PacketOpenGlyphCraft(pos), serverPlayer);
+            cir.setReturnValue(InteractionResult.SUCCESS);
         }
     }
 

@@ -2,15 +2,9 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "ars_nouveau:abjuration_essence"
-    },
-    {
-      "item": "minecraft:repeater"
-    },
-    {
-      "item": "minecraft:leather_chestplate"
-    }
+    "ars_nouveau:abjuration_essence",
+    "minecraft:repeater",
+    "minecraft:leather_chestplate"
   ],
   "output": {
     "count": 1,

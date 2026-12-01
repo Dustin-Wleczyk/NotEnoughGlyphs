@@ -4,7 +4,7 @@ import com.alexthw.sauce.event.AttributeEventHandler;
 import com.hollingsworth.arsnouveau.api.perk.IEffectResolvePerk;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchool;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchools;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +25,7 @@ public class FocusPerk extends BookPerk implements IEffectResolvePerk {
 
     public final SpellSchool school;
 
-    public FocusPerk(ResourceLocation key, SpellSchool school) {
+    public FocusPerk(Identifier key, SpellSchool school) {
         super(key);
         this.school = school;
     }

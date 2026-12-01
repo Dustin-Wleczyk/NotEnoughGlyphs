@@ -2,15 +2,9 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "ars_nouveau:earth_essence"
-    },
-    {
-      "item": "minecraft:iron_shovel"
-    },
-    {
-      "item": "minecraft:anvil"
-    }
+    "ars_nouveau:earth_essence",
+    "minecraft:iron_shovel",
+    "minecraft:anvil"
   ],
   "output": {
     "count": 1,

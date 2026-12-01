@@ -6,7 +6,7 @@
 # The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
 modLoader="javafml" #mandatory
 # A version range to match for said mod loader - for regular FML @Mod it will be the forge version
-loaderVersion="[4,)" #mandatory
+loaderVersion="[12,)" #mandatory
 # A URL to refer people to when problems occur with this mod
 issueTrackerURL="https://github.com/Alexthw46/NotEnoughGlyphs/issues" #optional
 
@@ -46,6 +46,20 @@ config = "not_enough_glyphs.mixins.json"
 [[dependencies.not_enough_glyphs]]
     modId="ars_nouveau"
 versionRange = "[1.21.1-5.12,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.not_enough_glyphs]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3.0.98,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.not_enough_glyphs]]
+modId = "sauce"
+type = "required"
+versionRange = "[0.0.74,)"
 ordering = "AFTER"
 side = "BOTH"
 

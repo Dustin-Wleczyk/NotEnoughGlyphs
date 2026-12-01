@@ -27,14 +27,12 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -47,18 +45,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
+import com.geckolib.renderer.GeoItemRenderer;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -75,13 +75,13 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
      * @return the caster from the stack
      */
     public static AbstractCaster<?> getBinderCaster(ItemStack stack) {
-        IItemHandler inv = stack.getCapability(Capabilities.ItemHandler.ITEM);
+        var inv = stack.isEmpty() ? null : ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM);
         AbstractCaster<?> binderCaster = SpellCasterRegistry.from(stack);
 
         if (inv != null && binderCaster != null) {
             //take the spell data from the first 10 slots of the inventory
-            for (int index = 0; index >= 0 && index < 10; index++) {
-                ItemStack stackInSlot = inv.getStackInSlot(index);
+            for (int index = 0; index < 10; index++) {
+                ItemStack stackInSlot = inv.getResource(index).toStack(inv.getAmountAsInt(index));
                 if (stackInSlot.isEmpty()) {
                     binderCaster = binderCaster.setSpell(new Spell(), index);
                     continue;
@@ -104,7 +104,7 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     public static @Nullable PerkInstance getPerkInstanceFromHands(IPerk perk, @NotNull LivingEntity entity) {
         PerkInstance highestHolder = null;
         int maxCount = 0;
-        for (ItemStack stack : entity.getHandSlots()) {
+        for (ItemStack stack : List.of(entity.getMainHandItem(), entity.getOffhandItem())) {
             ArmorPerkHolder holder = PerkUtil.getPerkHolder(stack);
             if (holder == null)
                 continue;
@@ -141,17 +141,27 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     }
 
     public void openContainer(ServerPlayer player, ItemStack bag) {
+        InteractionHand hand = getBookHand(player);
+        if (hand != null) {
+            openContainer(player, bag, hand);
+        }
+    }
+
+    public void openContainer(ServerPlayer player, ItemStack bag, InteractionHand hand) {
+        if (player.getItemInHand(hand) != bag) {
+            return;
+        }
         MenuProvider container = new SimpleMenuProvider((w, p, pl) -> new SpellBinderContainer(w, p, bag), bag.getHoverName());
-        player.openMenu(container, b -> b.writeBoolean(getBookHand(player) == InteractionHand.MAIN_HAND));
+        player.openMenu(container, b -> b.writeBoolean(hand == InteractionHand.MAIN_HAND));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 1, 1);
 
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level pLevel, Player pPlayer, @NotNull InteractionHand pUsedHand) {
+    public @NotNull InteractionResult use(@NotNull Level pLevel, Player pPlayer, @NotNull InteractionHand pUsedHand) {
         ItemStack stack = pPlayer.getItemInHand(pUsedHand);
         AbstractCaster<?> caster = getBinderCaster(stack);
-        return caster.castSpell(pLevel, pPlayer, pUsedHand, Component.translatable("ars_nouveau.invalid_spell"));
+        return caster == null ? InteractionResult.PASS : caster.castSpell(pLevel, pPlayer, pUsedHand, Component.translatable("ars_nouveau.invalid_spell"));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -172,7 +182,7 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     @OnlyIn(Dist.CLIENT)
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
-        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(getRadialMenuProviderForSpellpart(stack)));
+        GuiRadialMenu.open(getRadialMenuProviderForSpellpart(stack));
     }
 
     public RadialMenu<AbstractSpellPart> getRadialMenuProviderForSpellpart(ItemStack itemStack) {
@@ -211,12 +221,13 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     }
 
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, TooltipDisplay display, Consumer<Component> append, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, append, flag);
+        List<Component> tooltip = new ArrayList<>();
         AbstractCaster<?> caster = SpellCasterRegistry.from(stack); // getBinderCaster(stack);
         if (caster == null)
             return;
-        if (!Config.GLYPH_TOOLTIPS.get() || Screen.hasShiftDown() || caster.isSpellHidden() || caster.getSpell().isEmpty())
+        if (!Config.GLYPH_TOOLTIPS.get() || Minecraft.getInstance().hasShiftDown() || caster.isSpellHidden() || caster.getSpell().isEmpty())
             getInformation(stack, context, tooltip, flag);
 
         tooltip.add(Component.translatable("ars_nouveau.spell_book.select", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_RADIAL_HUD.getName()).get()));
@@ -226,6 +237,7 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
             tooltip.add(Component.translatable("ars_nouveau.book_slot").withStyle(ChatFormatting.GOLD));
             data.appendPerkTooltip(tooltip, stack);
         }
+        tooltip.forEach(append);
     }
 
     @Override
@@ -260,7 +272,7 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack pStack) {
         AbstractCaster<?> caster = getSpellCaster(pStack);
-        if (caster != null && Config.GLYPH_TOOLTIPS.get() && !Screen.hasShiftDown() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
+        if (caster != null && Config.GLYPH_TOOLTIPS.get() && !Minecraft.getInstance().hasShiftDown() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
             return Optional.of(new SpellTooltip(caster));
         return Optional.empty();
     }
@@ -279,10 +291,10 @@ public class SpellBinder extends Item implements ICasterTool, GeoItem, IRadialPr
     @Override
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
-            public static final BlockEntityWithoutLevelRenderer renderer = new SpellBinderRenderer();
+            private final GeoItemRenderer<?> renderer = new SpellBinderRenderer();
 
             @Override
-            public @NotNull BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public @NotNull GeoItemRenderer<?> getGeoItemRenderer() {
                 return renderer;
             }
         });

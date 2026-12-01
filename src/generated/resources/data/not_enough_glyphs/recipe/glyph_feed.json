@@ -2,27 +2,13 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "tag": "c:foods"
-    },
-    {
-      "tag": "c:foods"
-    },
-    {
-      "tag": "c:foods"
-    },
-    {
-      "tag": "c:foods"
-    },
-    {
-      "tag": "c:foods"
-    },
-    {
-      "tag": "c:foods"
-    },
-    {
-      "item": "ars_nouveau:conjuration_essence"
-    }
+    "#c:foods",
+    "#c:foods",
+    "#c:foods",
+    "#c:foods",
+    "#c:foods",
+    "#c:foods",
+    "ars_nouveau:conjuration_essence"
   ],
   "output": {
     "count": 1,

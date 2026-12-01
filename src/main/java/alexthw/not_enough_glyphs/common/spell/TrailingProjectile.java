@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.TargetBlock;
@@ -76,7 +77,7 @@ public class TrailingProjectile extends EntityProjectileSpell {
 
         if (rayTraceResult != null && rayTraceResult.getType() != HitResult.Type.MISS && !onProjectileImpact(this, rayTraceResult)) {
             Level level = level();
-            if (!level.isClientSide && rayTraceResult instanceof BlockHitResult blockRaytraceResult && !this.isRemoved())
+            if (!level.isClientSide() && rayTraceResult instanceof BlockHitResult blockRaytraceResult && !this.isRemoved())
                 if (!hitList.contains(blockRaytraceResult.getBlockPos())) {
 
                     BlockState state = level.getBlockState(blockRaytraceResult.getBlockPos());
@@ -87,7 +88,7 @@ public class TrailingProjectile extends EntityProjectileSpell {
                     }
 
                     if (state.is(BlockTags.PORTALS)) {
-                        state.entityInside(level, blockRaytraceResult.getBlockPos(), this);
+                        state.entityInside(level, blockRaytraceResult.getBlockPos(), this, InsideBlockEffectApplier.NOOP, true);
                         return;
                     }
 
@@ -98,7 +99,7 @@ public class TrailingProjectile extends EntityProjectileSpell {
                     this.hitList.add(blockRaytraceResult.getBlockPos());
 
                 }
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
         if (rayTraceResult != null && rayTraceResult.getType() == HitResult.Type.MISS && rayTraceResult instanceof BlockHitResult blockHitResult
             && canTraversePortals()) {
@@ -118,7 +119,7 @@ public class TrailingProjectile extends EntityProjectileSpell {
         float aoe = getAoe();
         int flatAoe = Math.round(aoe);
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (isSensitive()) {
                 int counter = 0;
                 for (BlockPos p : BlockPos.betweenClosed(blockPosition().east(flatAoe).north(flatAoe), blockPosition().west(flatAoe).south(flatAoe))) {
@@ -132,7 +133,7 @@ public class TrailingProjectile extends EntityProjectileSpell {
             } else {
                 int i = 0;
                 for (Entity entity : level().getEntities(null, new AABB(this.blockPosition()).inflate(getAoe()))) {
-                    if (entity.equals(this) || entity.getType().is(EntityTags.LINGERING_BLACKLIST)) continue;
+                    if (entity.equals(this) || entity.getType().builtInRegistryHolder().is(EntityTags.LINGERING_BLACKLIST)) continue;
                     resolver().onResolveEffect(level(), new EntityHitResult(entity));
                     i++;
                     if (i > 5)

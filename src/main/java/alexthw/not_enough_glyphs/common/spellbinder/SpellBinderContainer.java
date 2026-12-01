@@ -15,21 +15,21 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerCopySlot;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 
 public class SpellBinderContainer extends AbstractContainerMenu {
-    private final IItemHandler inventory;
+    private final BinderInventory inventory;
     public final ItemStack binder;
 
     public SpellBinderContainer(int windowId, Inventory playerInv, ItemStack backpack) {
-        this(Registry.SPELL_HOLDER.get(), windowId, playerInv, backpack.getCapability(Capabilities.ItemHandler.ITEM), backpack);
+        this(Registry.SPELL_HOLDER.get(), windowId, playerInv, (BinderInventory) ItemAccess.forStack(backpack).getCapability(Capabilities.Item.ITEM), backpack);
     }
 
-    public SpellBinderContainer(MenuType<? extends SpellBinderContainer> containerType, int windowId, Inventory playerInv, IItemHandler inventory, ItemStack binder) {
+    public SpellBinderContainer(MenuType<? extends SpellBinderContainer> containerType, int windowId, Inventory playerInv, BinderInventory inventory, ItemStack binder) {
         super(containerType, windowId);
         this.binder = binder;
         this.inventory = inventory;
@@ -69,13 +69,8 @@ public class SpellBinderContainer extends AbstractContainerMenu {
     }
 
     @NotNull
-    protected Slot makeSlot(IItemHandler inventory, int y, int x, int index) {
-        return new ItemHandlerCopySlot(inventory, index, x, y) {
-            @Override
-            protected void setStackCopy(@NotNull ItemStack stack) {
-                super.setStackCopy(stack);
-            }
-
+    protected Slot makeSlot(BinderInventory inventory, int y, int x, int index) {
+        return new ResourceHandlerSlot(inventory, inventory::setFromMenu, index, x, y) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof SpellParchment || stack.getItem() instanceof CasterTome;
@@ -107,9 +102,8 @@ public class SpellBinderContainer extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NotNull Player playerIn) {
-        if (playerIn.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SpellBinder) {
-            return true;
-        } else return playerIn.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof SpellBinder;
+        return playerIn.getItemInHand(InteractionHand.MAIN_HAND) == binder
+                || playerIn.getItemInHand(InteractionHand.OFF_HAND) == binder;
     }
 
     @Nonnull
@@ -120,11 +114,11 @@ public class SpellBinderContainer extends AbstractContainerMenu {
         if (slot.hasItem()) {
             ItemStack itemstack = slot.getItem();
             copy = itemstack.copy();
-            if (index < this.inventory.getSlots()) {
-                if (!this.moveItemStackTo(itemstack, this.inventory.getSlots(), this.slots.size(), true)) {
+            if (index < this.inventory.size()) {
+                if (!this.moveItemStackTo(itemstack, this.inventory.size(), this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemstack, 0, this.inventory.getSlots(), false)) {
+            } else if (!this.moveItemStackTo(itemstack, 0, this.inventory.size(), false)) {
                 return ItemStack.EMPTY;
             }
 

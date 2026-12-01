@@ -34,7 +34,7 @@ public class PacketSetBinderSlot extends AbstractPacket {
         ItemStack stack = player.getItemInHand(bookHand);
         if (stack.getItem() instanceof SpellBinder) {
             var caster = SpellBinder.getBinderCaster(stack);
-            if (caster != null)
+            if (caster != null && slot >= 0 && slot < caster.getMaxSlots())
                 caster.setCurrentSlot(slot).saveToStack(stack);
         }
     }

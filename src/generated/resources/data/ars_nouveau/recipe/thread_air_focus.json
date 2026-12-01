@@ -8,19 +8,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "ars_elemental:lesser_air_focus"
-    },
-    {
-      "item": "ars_nouveau:air_essence"
-    },
-    {
-      "item": "ars_nouveau:air_essence"
-    }
+    "ars_elemental:lesser_air_focus",
+    "ars_nouveau:air_essence",
+    "ars_nouveau:air_essence"
   ],
-  "reagent": {
-    "item": "ars_nouveau:blank_thread"
-  },
+  "reagent": "ars_nouveau:blank_thread",
   "result": {
     "count": 1,
     "id": "not_enough_glyphs:thread_air_focus"

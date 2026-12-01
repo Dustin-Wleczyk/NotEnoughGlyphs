@@ -8,19 +8,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "ars_elemental:lesser_fire_focus"
-    },
-    {
-      "item": "ars_nouveau:fire_essence"
-    },
-    {
-      "item": "ars_nouveau:fire_essence"
-    }
+    "ars_elemental:lesser_fire_focus",
+    "ars_nouveau:fire_essence",
+    "ars_nouveau:fire_essence"
   ],
-  "reagent": {
-    "item": "ars_nouveau:blank_thread"
-  },
+  "reagent": "ars_nouveau:blank_thread",
   "result": {
     "count": 1,
     "id": "not_enough_glyphs:thread_fire_focus"

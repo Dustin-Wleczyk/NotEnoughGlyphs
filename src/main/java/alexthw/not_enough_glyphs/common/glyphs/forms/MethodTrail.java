@@ -11,7 +11,7 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectWall;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,7 +49,7 @@ public class MethodTrail extends AbstractCastMethod {
     }
 
     @Override
-    protected void addDefaultInvalidCombos(Set<ResourceLocation> defaults) {
+    protected void addDefaultInvalidCombos(Set<Identifier> defaults) {
         defaults.addAll(Stream.of(EffectLinger.INSTANCE, EffectWall.INSTANCE, EffectBurst.INSTANCE).map(AbstractSpellPart::getRegistryName).toList());
     }
 
@@ -118,13 +118,13 @@ public class MethodTrail extends AbstractCastMethod {
     @Override
     public CastResolveType onCastOnBlock(BlockHitResult blockRayTraceResult, LivingEntity caster, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         caster.lookAt(EntityAnchorArgument.Anchor.EYES, blockRayTraceResult.getLocation().add(0, 0, 0));
-        summonProjectiles(caster.getCommandSenderWorld(), blockRayTraceResult.getBlockPos(), caster, spellStats, resolver);
+        summonProjectiles(caster.level(), blockRayTraceResult.getBlockPos(), caster, spellStats, resolver);
         return CastResolveType.SUCCESS;
     }
 
     @Override
     public CastResolveType onCastOnEntity(ItemStack stack, LivingEntity caster, Entity target, InteractionHand hand, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        summonProjectiles(caster.getCommandSenderWorld(), caster, spellStats, resolver);
+        summonProjectiles(caster.level(), caster, spellStats, resolver);
         return CastResolveType.SUCCESS;
     }
 

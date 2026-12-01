@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractAugment;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 import java.util.HashMap;
@@ -78,7 +78,7 @@ public class NEGLangProvider extends LanguageProvider {
         for (Supplier<Glyph> supplier : GlyphRegistry.getGlyphItemMap().values()) {
             Glyph glyph = supplier.get();
             AbstractSpellPart spellPart = glyph.spellPart;
-            ResourceLocation registryName = glyph.spellPart.getRegistryName();
+            Identifier registryName = glyph.spellPart.getRegistryName();
             if (!registryName.getNamespace().equals(ArsNouveau.MODID) && !registryName.getNamespace().equals(Sauce.MODID)) {
 
                 if (registryName.getNamespace().equals(ArsElemental.MODID)) {

@@ -29,7 +29,7 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 
@@ -51,13 +51,13 @@ public class NEGGlyphRecipeProvider extends GlyphRecipeProvider {
         recipes.add(get(EffectPlow.INSTANCE).withItem(ItemsRegistry.EARTH_ESSENCE).withItem(Items.STONE_HOE));
         recipes.add(get(EffectFlatten.INSTANCE).withItem(ItemsRegistry.EARTH_ESSENCE).withItem(Items.IRON_SHOVEL).withItem(Items.ANVIL));
 
-        recipes.add(get(EffectFeed.INSTANCE).withIngredient(Ingredient.of(Tags.Items.FOODS), 6).withItem(ItemsRegistry.CONJURATION_ESSENCE));
+        recipes.add(get(EffectFeed.INSTANCE).withIngredient(DatagenMain.ingredient(Tags.Items.FOODS), 6).withItem(ItemsRegistry.CONJURATION_ESSENCE));
         recipes.add(get(EffectRide.INSTANCE).withItem(Items.SADDLE).withItem(ItemsRegistry.MANIPULATION_ESSENCE));
 
         recipes.add(get(PropagatePlane.INSTANCE).withItem(ItemsRegistry.MANIPULATION_ESSENCE).withItem(Items.DIAMOND_BLOCK).withItem(Items.FIREWORK_STAR).withItem(ItemsRegistry.WILDEN_SPIKE));
 
         recipes.add(get(FilterLight.LIGHT).withItem(Items.TORCH));
-        recipes.add(get(FilterDark.DARK).withItem(Items.TORCH).withIngredient(Ingredient.of(Tags.Items.DYES_BLACK)));
+        recipes.add(get(FilterDark.DARK).withItem(Items.TORCH).withIngredient(DatagenMain.ingredient(Tags.Items.DYES_BLACK)));
         recipes.add(get(FilterRandom.INSTANCE).withItem(AugmentRandomize.INSTANCE.getGlyph()));
 
         // Contingency Glyphs
@@ -65,7 +65,7 @@ public class NEGGlyphRecipeProvider extends GlyphRecipeProvider {
         recipes.add(get(HeroicsContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withItem(Items.LEATHER_CHESTPLATE));
         recipes.add(get(FallContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withItem(Items.FEATHER));
         recipes.add(get(FireContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withItem(Items.MAGMA_CREAM));
-        recipes.add(get(DeathContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withIngredient(Ingredient.of(ItemTags.SKULLS)));
+        recipes.add(get(DeathContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withIngredient(DatagenMain.ingredient(ItemTags.SKULLS)));
         recipes.add(get(BlinkContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withItem(Items.ENDER_PEARL));
         recipes.add(get(ExpireContingency.INSTANCE).withItem(ItemsRegistry.ABJURATION_ESSENCE).withItem(Items.REPEATER).withItem(Items.CLOCK));
 
@@ -85,11 +85,11 @@ public class NEGGlyphRecipeProvider extends GlyphRecipeProvider {
         // tmg stuff
         recipes.add(get(MethodRay.INSTANCE).withItem(Items.TARGET).withItem(ItemsRegistry.SOURCE_GEM, 1));
         recipes.add(get(MethodTrail.INSTANCE).withItem(Items.DRAGON_BREATH).withItem(Items.ECHO_SHARD, 2).withItem(ItemsRegistry.AIR_ESSENCE));
-        recipes.add(get(EffectChaining.INSTANCE).withItem(ItemsRegistry.MANIPULATION_ESSENCE).withItem(Items.CHAIN, 3).withItem(Items.LAPIS_BLOCK, 1).withItem(Items.REDSTONE_BLOCK, 1).withItem(BlockRegistry.SOURCE_GEM_BLOCK, 1));
+        recipes.add(get(EffectChaining.INSTANCE).withItem(ItemsRegistry.MANIPULATION_ESSENCE).withItem(Items.IRON_CHAIN, 3).withItem(Items.LAPIS_BLOCK, 1).withItem(Items.REDSTONE_BLOCK, 1).withItem(BlockRegistry.SOURCE_GEM_BLOCK, 1));
         recipes.add(get(EffectReverseDirection.INSTANCE).withItem(ItemsRegistry.MANIPULATION_ESSENCE).withItem(Items.GLASS_PANE));
 
-        recipes.add(get(FilterBlock.INSTANCE).withIngredient(Ingredient.of(Tags.Items.COBBLESTONES)));
-        recipes.add(get(FilterEntity.INSTANCE).withIngredient(Ingredient.of(Tags.Items.NUGGETS_IRON)));
+        recipes.add(get(FilterBlock.INSTANCE).withIngredient(DatagenMain.ingredient(Tags.Items.COBBLESTONES)));
+        recipes.add(get(FilterEntity.INSTANCE).withIngredient(DatagenMain.ingredient(Tags.Items.NUGGETS_IRON)));
 
         recipes.add(get(FilterItem.INSTANCE).withItem(Items.EMERALD));
         recipes.add(get(FilterLiving.INSTANCE).withItem(Items.DANDELION));
@@ -99,7 +99,7 @@ public class NEGGlyphRecipeProvider extends GlyphRecipeProvider {
         recipes.add(get(FilterLivingNotMonster.INSTANCE).withItem(Items.OXEYE_DAISY));
         recipes.add(get(FilterLivingNotPlayer.INSTANCE).withItem(Items.BLUE_ORCHID));
 
-        recipes.add(get(FilterBaby.INSTANCE).withIngredient(Ingredient.of(Tags.Items.EGGS)));
+        recipes.add(get(FilterBaby.INSTANCE).withIngredient(DatagenMain.ingredient(Tags.Items.EGGS)));
         recipes.add(get(FilterMature.INSTANCE).withItem(Items.CHICKEN));
 
         // Omega
@@ -121,8 +121,11 @@ public class NEGGlyphRecipeProvider extends GlyphRecipeProvider {
         recipes.add(get(FilterSelf.NOT_SELF).withItem(Items.ALLIUM));
 
         Path outputBase = generator.getPackOutput().getOutputFolder();
-        for (GlyphRecipe recipe : recipes)
-            saveStable(pOutput, GlyphRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow(), getScribeGlyphPath(outputBase, recipe.output.getItem()));
+        var registries = DatagenMain.registries.join().createSerializationContext(JsonOps.INSTANCE);
+        for (GlyphRecipe recipe : recipes) {
+            var json = Recipe.DIRECT_CODEC.encodeStart(registries, recipe).getOrThrow();
+            saveStable(pOutput, json, getScribeGlyphPath(outputBase, recipe.getOutput().getItem()));
+        }
     }
 
     protected static Path getScribeGlyphPath(Path pathIn, Item glyph) {

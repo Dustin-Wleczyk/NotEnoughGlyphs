@@ -3,6 +3,7 @@ package alexthw.not_enough_glyphs.common.mixin;
 import alexthw.not_enough_glyphs.common.glyphs.RepackedGlyph;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,7 +18,7 @@ public abstract class GlyphNameMixin {
     public AbstractSpellPart spellPart;
 
     @Inject(method = "getCreatorModId", at = @At("HEAD"), cancellable = true)
-    public void getAltCreatorModId(ItemStack itemStack, CallbackInfoReturnable<String> cir) {
+    public void getAltCreatorModId(HolderLookup.Provider registries, ItemStack itemStack, CallbackInfoReturnable<String> cir) {
         if (this.spellPart instanceof RepackedGlyph adopted) {
             cir.setReturnValue(adopted.getMaintainerModId());
         }

@@ -26,3 +26,8 @@ classes
 forge*changelog.txt
 /gradle/
 /logs/
+
+.migration-evidence/
+
+# Local game logs
+/logs/

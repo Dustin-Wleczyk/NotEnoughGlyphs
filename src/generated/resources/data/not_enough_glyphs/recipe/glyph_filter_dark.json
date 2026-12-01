@@ -2,12 +2,8 @@
   "type": "ars_nouveau:glyph",
   "exp": 27,
   "inputs": [
-    {
-      "item": "minecraft:torch"
-    },
-    {
-      "tag": "c:dyes/black"
-    }
+    "minecraft:torch",
+    "#c:dyes/black"
   ],
   "output": {
     "count": 1,

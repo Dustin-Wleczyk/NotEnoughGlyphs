@@ -2,9 +2,7 @@
   "type": "ars_nouveau:glyph",
   "exp": 27,
   "inputs": [
-    {
-      "item": "minecraft:dandelion"
-    }
+    "minecraft:dandelion"
   ],
   "output": {
     "count": 1,

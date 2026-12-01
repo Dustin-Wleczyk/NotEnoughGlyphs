@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "not_enough_glyphs:item/spell_binder",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

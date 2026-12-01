@@ -2,18 +2,10 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "minecraft:arrow"
-    },
-    {
-      "item": "minecraft:snowball"
-    },
-    {
-      "item": "minecraft:slime_ball"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    }
+    "minecraft:arrow",
+    "minecraft:snowball",
+    "minecraft:slime_ball",
+    "minecraft:ender_pearl"
   ],
   "output": {
     "count": 1,

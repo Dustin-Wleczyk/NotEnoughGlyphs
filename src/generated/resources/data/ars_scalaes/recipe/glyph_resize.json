@@ -2,15 +2,9 @@
   "type": "ars_nouveau:glyph",
   "exp": 55,
   "inputs": [
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    },
-    {
-      "item": "ars_nouveau:abjuration_essence"
-    },
-    {
-      "item": "minecraft:brown_mushroom"
-    }
+    "ars_nouveau:manipulation_essence",
+    "ars_nouveau:abjuration_essence",
+    "minecraft:brown_mushroom"
   ],
   "output": {
     "count": 1,

@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.Set;
 
 public class MethodArc extends AbstractCastMethod implements RepackedGlyph {
@@ -111,6 +112,18 @@ public class MethodArc extends AbstractCastMethod implements RepackedGlyph {
     public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentPierce.INSTANCE, AugmentSplit.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE, AugmentSensitive.INSTANCE, AugmentExtract.INSTANCE);
     }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> descriptions) {
+        super.addAugmentDescriptions(descriptions);
+        descriptions.put(AugmentPierce.INSTANCE, "Projectiles will bounce on blocks or hit through enemies an additional time.");
+        descriptions.put(AugmentSplit.INSTANCE, "Creates multiple projectiles.");
+        descriptions.put(AugmentAccelerate.INSTANCE, "Projectiles will move faster.");
+        descriptions.put(AugmentDecelerate.INSTANCE, "Projectiles will move slower.");
+        descriptions.put(AugmentSensitive.INSTANCE, "Projectiles will hit plants and other materials that do not block motion.");
+        descriptions.put(AugmentExtract.INSTANCE, "Arc Projectile retains its normal flight and impact.");
+    }
+
 
 
 }

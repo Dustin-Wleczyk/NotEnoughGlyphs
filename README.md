@@ -1,24 +1,33 @@
-# Not Enough Glyphs!
+# Not Enough Glyphs
 
-An extension for [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) with diverse sources of inspiration.
-It features a great many glyphs, some new and some repacked from older Addons that slow to update (but will work with
-NEG and their versions will have priority, it's not a full replacement). Quite possibly too many of them, but still not
-enough of them.
+This is an unofficial port to Minecraft 26.3 for NeoForge. The port was verified with NeoForge 26.3.0.102.
 
-Every push to this repository is built and published to the [BlameJared](https://maven.blamejared.com) maven, to use
-these builds in your project, simply add the following code in your build.gradle
+Credit for the original mod goes to **Alexthw46** and the upstream contributors. [Original project](https://github.com/Alexthw46/NotEnoughGlyphs) · [License and notices](LICENSE)
 
-```gradle
-repositories {
-    maven { url 'https://maven.blamejared.com' }
-}
+## Build the JAR
 
-dependencies {
-    implementation ("com.alexthw.not_enough_glyphs:not_enough_glyphs-[MC_VERSION]:[VERSION]") {transitive=false}
-}
+Install a Java 25 JDK and set `JAVA_HOME` to its installation directory. Run the commands from the repository root.
+
+Use the same Maven directory that contains the 26.3 source-built publications of Nuggets, Ars Nouveau, SauceLib and Ars Elemental. Set `repository` to that directory. [Supplier setup](BUILDING-26.3.md)
+
+```sh
+bash gradlew "-ParsPortRepository=$repository" clean build test
 ```
 
-Current version (1.21.1):
-[![Maven](https://img.shields.io/maven-metadata/v?label=&color=C71A36&metadataUrl=https%3A%2F%2Fmaven.blamejared.com%2Fcom%2Falexthw%2Fnot_enough_glyphs%2Fnot_enough_glyphs-1.21.1%2Fmaven-metadata.xml&style=flat-square)](https://maven.blamejared.com/com/alexthw/not_enough_glyphs/not_enough_glyphs-1.21.1/)
+The runtime JAR embeds SauceLib.
 
-(remove the v)
+The runtime JAR matches `build/libs/not_enough_glyphs-26.3-*.jar`. Use the regular JAR and skip classifiers such as `-sources`.
+
+[Upstream license declaration](https://www.curseforge.com/minecraft/mc-mods/not-enough-glyphs/license)
+
+## Contribute to 26.3
+
+Create a branch from `26.3`, build the JAR, and open a pull request against your fork’s `26.3` branch. Merge after review and checks pass.
+
+```sh
+git switch 26.3
+git switch -c my-port-change
+# Commit your changes before pushing.
+git push -u origin my-port-change
+gh pr create --base 26.3 --head my-port-change
+```

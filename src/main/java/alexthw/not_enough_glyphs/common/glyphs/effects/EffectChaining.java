@@ -14,7 +14,7 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectLinger;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectWall;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -68,7 +68,7 @@ public class EffectChaining extends AbstractEffect implements RepackedGlyph {
     }
 
     @Override
-    protected void addDefaultInvalidCombos(Set<ResourceLocation> defaults) {
+    protected void addDefaultInvalidCombos(Set<Identifier> defaults) {
         defaults.addAll(Stream.of(EffectLinger.INSTANCE, EffectWall.INSTANCE, EffectBurst.INSTANCE).map(AbstractSpellPart::getRegistryName).toList());
     }
 
@@ -112,16 +112,16 @@ public class EffectChaining extends AbstractEffect implements RepackedGlyph {
             default -> bp -> world.getBlockState(bp).is(struck.getBlock());
         };
         Set<BlockPos> permanentlyExcluded = new HashSet<>();
-        var random = RandomSource.createNewThreadLocalInstance();
+        var random = RandomSource.create();
         Iterable<Edge<BlockPos>> chain = SearchTargets(
                 Collections.singleton(rayTraceResult.getBlockPos()),
                 maxBlocks,
-                BlockPos::getCenter,
-                bp -> bp.getCenter().subtract(rayTraceResult.getBlockPos().getCenter()).length() * 0.01,
+                Vec3::atCenterOf,
+                bp -> Vec3.atCenterOf(bp).subtract(Vec3.atCenterOf(rayTraceResult.getBlockPos())).length() * 0.01,
                 (bp, isMatch) -> BlockPos.betweenClosedStream(
                                 bp.offset(searchBlockDistance, searchBlockDistance, searchBlockDistance),
                                 bp.offset(-searchBlockDistance, -searchBlockDistance, -searchBlockDistance))
-                        .filter(nbp -> bp.getCenter().distanceToSqr(nbp.getCenter()) <= searchDistanceSqr && isMatch.test(nbp))
+                        .filter(nbp -> Vec3.atCenterOf(bp).distanceToSqr(Vec3.atCenterOf(nbp)) <= searchDistanceSqr && isMatch.test(nbp))
                         .filter(nbp -> !permanentlyExcluded.contains(nbp))
                         .filter(nbp -> {
                             if (!spellStats.isRandomized()) return true;
@@ -135,9 +135,9 @@ public class EffectChaining extends AbstractEffect implements RepackedGlyph {
         spellContext.setCanceled(true);
         Spell continuation = spellContext.getRemainingSpell();
         for (Edge<BlockPos> edge : chain) {
-            Vec3 toCenter = edge.to.getCenter();
+            Vec3 toCenter = Vec3.atCenterOf(edge.to);
             BlockHitResult chainedRayTraceResult = new BlockHitResult(toCenter, rayTraceResult.getDirection(), edge.to, true);
-            sendParticles(world, spellContext, edge.from.getCenter(), toCenter);
+            sendParticles(world, spellContext, Vec3.atCenterOf(edge.from), toCenter);
             SpellContext newContext = spellContext.clone().withSpell(continuation);
             resolver.getNewResolver(newContext).onResolveEffect(world, chainedRayTraceResult);
         }
@@ -211,7 +211,7 @@ public class EffectChaining extends AbstractEffect implements RepackedGlyph {
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         defaults.put(AugmentSensitive.INSTANCE.getRegistryName(), 2);
         defaults.put(AugmentRandomize.INSTANCE.getRegistryName(), 3);
     }

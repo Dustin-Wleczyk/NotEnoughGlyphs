@@ -3,10 +3,11 @@ package alexthw.not_enough_glyphs.common.spellbinder;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -16,28 +17,26 @@ import static alexthw.not_enough_glyphs.init.NotEnoughGlyphs.prefix;
 
 public class SpellBinderScreen extends AbstractContainerScreen<SpellBinderContainer> {
 
-    public static final ResourceLocation BACKGROUND =prefix("textures/gui/spell_binder.png");
+    public static final Identifier BACKGROUND =prefix("textures/gui/spell_binder.png");
 
     public SpellBinderScreen(SpellBinderContainer screenContainer, Inventory inv, Component titleIn) {
         super(screenContainer, inv, titleIn);
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gui, float partialTicks, int x, int y) {
-        gui.blit(BACKGROUND, leftPos - 40, topPos - 40, 0, 0, 256, 256);
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(gui, mouseX, mouseY, partialTicks);
+        gui.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos - 40, topPos - 40, 0, 0, 256, 256, 256, 256);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(gui, mouseX, mouseY, partialTicks);
-        super.render(gui, mouseX, mouseY, partialTicks);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(gui, mouseX, mouseY, partialTicks);
         renderGlyphPreview(gui, this.leftPos + 8, this.topPos + 8);
-        renderTooltip(gui, mouseX, mouseY);
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY) {
-        //pGuiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+    protected void extractLabels(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY) {
     }
 
     @Override
@@ -48,14 +47,14 @@ public class SpellBinderScreen extends AbstractContainerScreen<SpellBinderContai
     }
 
     @Override
-    protected void renderTooltip(@NotNull GuiGraphics gui, int mouseX, int mouseY) {
+    protected void extractTooltip(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY) {
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             ItemStack itemstack = this.hoveredSlot.getItem();
-            gui.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
+            gui.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
         }
     }
 
-    public void renderGlyphPreview(GuiGraphics gui, int x, int y) {
+    public void renderGlyphPreview(GuiGraphicsExtractor gui, int x, int y) {
         if (this.menu.binder.isEmpty()) return;
         AbstractCaster<?> spellCaster = SpellCasterRegistry.from(menu.binder);
         if (spellCaster == null) return;

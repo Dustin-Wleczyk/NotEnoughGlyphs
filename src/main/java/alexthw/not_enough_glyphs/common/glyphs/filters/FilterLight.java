@@ -13,6 +13,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 
 public class FilterLight extends AbstractEffectFilter {
@@ -41,6 +42,13 @@ public class FilterLight extends AbstractEffectFilter {
     @Override
     public @NotNull Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentAmplify.INSTANCE, AugmentDampen.INSTANCE);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> descriptions) {
+        super.addAugmentDescriptions(descriptions);
+        descriptions.put(AugmentAmplify.INSTANCE, "Raises the minimum sunlight level required for the spell to continue.");
+        descriptions.put(AugmentDampen.INSTANCE, "Lowers the minimum sunlight level required for the spell to continue.");
     }
 
 }

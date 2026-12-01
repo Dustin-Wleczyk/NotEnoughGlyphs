@@ -15,7 +15,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSensitive;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -96,7 +96,7 @@ public class MethodRay extends AbstractCastMethod implements RepackedGlyph {
 
         if (blockTarget.getType() == HitResult.Type.MISS && sensitivity >= 2) {
             Vec3 approximateNormal = fromPoint.subtract(toPoint).normalize();
-            blockTarget = new BlockHitResult(toPoint, Direction.getNearest(approximateNormal.x, approximateNormal.y, approximateNormal.z), BlockPos.containing(toPoint), true);
+            blockTarget = new BlockHitResult(toPoint, Direction.getApproximateNearest(approximateNormal), BlockPos.containing(toPoint), true);
             resolver.onResolveEffect(world, blockTarget);
             send(world, spellContext, fromPoint, blockTarget.getLocation());
         } else {
@@ -177,7 +177,7 @@ public class MethodRay extends AbstractCastMethod implements RepackedGlyph {
     }
 
     @Override
-    protected void buildAugmentLimitsConfig(ModConfigSpec.Builder builder, Map<ResourceLocation, Integer> defaults) {
+    protected void buildAugmentLimitsConfig(ModConfigSpec.Builder builder, Map<Identifier, Integer> defaults) {
         defaults.put(AugmentSensitive.INSTANCE.getRegistryName(), 2);
         super.buildAugmentLimitsConfig(builder, defaults);
     }

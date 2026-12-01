@@ -4,13 +4,13 @@ import alexthw.not_enough_glyphs.common.spellbinder.SpellBinder;
 import com.hollingsworth.arsnouveau.api.perk.Perk;
 import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class BookPerk extends Perk {
 
-    public BookPerk(ResourceLocation key) {
+    public BookPerk(Identifier key) {
         super(key);
     }
 

@@ -10,7 +10,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDampen;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentPierce;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -49,7 +49,7 @@ public class EffectFlatten extends AbstractEffect implements IDamageEffect, Repa
 
     private boolean dupeCheck(Level world, BlockPos pos){
         BlockEntity be = world.getBlockEntity(pos);
-        return be != null && (world.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null || be instanceof Container);
+        return be != null && (world.getCapability(Capabilities.Item.BLOCK, pos, null) != null || be instanceof Container);
     }
 
     public void doFlat(BlockPos p, BlockHitResult rayTraceResult, Level world, SpellStats spellStats, @NotNull LivingEntity shooter) {
@@ -91,7 +91,7 @@ public class EffectFlatten extends AbstractEffect implements IDamageEffect, Repa
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 2);
     }
 

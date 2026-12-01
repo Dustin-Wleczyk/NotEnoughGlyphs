@@ -2,9 +2,7 @@
   "type": "ars_nouveau:glyph",
   "exp": 27,
   "inputs": [
-    {
-      "item": "ars_nouveau:glyph_randomize"
-    }
+    "ars_nouveau:glyph_randomize"
   ],
   "output": {
     "count": 1,
